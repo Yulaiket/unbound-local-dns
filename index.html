@@ -3,352 +3,273 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Unbound Local DNS | IPv4</title>
-<meta name="description" content="Optimized Unbound DNS configuration for private IPv4 networks running AdGuard Home or Pi-hole.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1120">
+<title>Pi-Unbound DNS | Private Recursive DNS</title>
+<meta name="description" content="A lightweight IPv4 Unbound configuration for Raspberry Pi, AdGuard Home and Pi-hole.">
 <style>
 :root {
-  --bg:#0b1120;
-  --panel:#121c2e;
-  --border:#26364d;
-  --text:#e5edf7;
-  --muted:#9aabc1;
-  --blue:#60a5fa;
-  --green:#34d399;
+ --bg:#0b1120;--panel:#121c2e;--border:#293950;
+ --text:#e5edf7;--muted:#9aabc1;--blue:#60a5fa;
+ --green:#34d399;
 }
-* {box-sizing:border-box}
-html {scroll-behavior:smooth}
-body {
-  margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.7 system-ui,-apple-system,sans-serif;
-}
-header {
-  border-bottom:1px solid var(--border);
-  padding:18px 6%;display:flex;justify-content:space-between;
-  align-items:center;gap:20px;flex-wrap:wrap;
-}
-.brand {font-weight:800;font-size:19px}
-.brand span {color:var(--blue)}
-nav {display:flex;gap:20px;flex-wrap:wrap}
-a {color:var(--blue);text-decoration:none}
-nav a {color:var(--muted);font-size:14px}
-a:hover {color:white}
-.hero {
-  padding:100px 20px 85px;text-align:center;
-  background:radial-gradient(ellipse at top,#1c3557 0%,var(--bg) 65%);
-}
-.tag {
-  display:inline-block;border:1px solid #28634f;color:var(--green);
-  padding:5px 13px;border-radius:30px;font-size:12px;
-  letter-spacing:1px;
-}
-h1 {font-size:clamp(38px,7vw,65px);line-height:1.1;margin:24px 0}
-.hero p {max-width:700px;margin:0 auto 30px;color:var(--muted);font-size:18px}
-.btn {
-  display:inline-block;background:var(--blue);color:#07111f;
-  font-weight:700;padding:12px 22px;border-radius:8px;margin:5px;
-}
-.btn.secondary {background:transparent;color:var(--text);border:1px solid var(--border)}
-.container {max-width:1050px;margin:auto;padding:55px 22px}
-h2 {font-size:29px;margin-bottom:8px}
-h3 {margin-top:0}
-.lead {color:var(--muted);margin-top:0}
-.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card {
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:12px;padding:22px;
-}
-.card p {color:var(--muted);font-size:14px}
-code {color:var(--green)}
-pre {
-  background:#080e19;border:1px solid var(--border);
-  border-radius:10px;padding:20px;overflow-x:auto;
-  font-size:13px;line-height:1.65;color:#c5d8ed;
-}
-pre code {color:inherit}
-.tabs {display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.tab {
-  background:var(--panel);border:1px solid var(--border);
-  padding:10px 17px;border-radius:7px;color:var(--text);
-  cursor:pointer;
-}
-.tab.active {background:#1c3b5d;border-color:var(--blue)}
-.panel {display:none}
-.panel.active {display:block}
-.copy {
-  background:#1c3557;color:white;border:0;border-radius:6px;
-  padding:8px 13px;cursor:pointer;margin:5px 0 10px;
-}
-.notice {
-  border-left:3px solid var(--blue);padding:12px 17px;
-  background:var(--panel);color:var(--muted);margin:20px 0;
-}
-.warning {border-left-color:#fbbf24}
-.flow {
-  display:flex;align-items:center;justify-content:center;
-  flex-wrap:wrap;gap:10px;margin:30px 0;
-}
-.flow div {
-  background:var(--panel);border:1px solid var(--border);
-  padding:14px;border-radius:9px;text-align:center;
-}
-.flow span {color:var(--blue);font-weight:bold}
-footer {
-  border-top:1px solid var(--border);padding:30px;
-  text-align:center;color:var(--muted);font-size:13px;
-}
-section {scroll-margin-top:25px}
-@media(max-width:600px) {
-  header {justify-content:center}
-  nav {justify-content:center}
-  .hero {padding:65px 18px}
-}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:16px/1.7 system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}
+header{padding:16px 6%;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px}
+.brand span{color:var(--blue)}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:var(--muted);font-size:14px}
+.hero{text-align:center;padding:90px 20px;
+ background:radial-gradient(ellipse at top,#203c60,var(--bg) 70%)}
+.tag{color:var(--green);border:1px solid #28634f;
+ padding:5px 12px;border-radius:30px;font-size:12px}
+h1{font-size:clamp(38px,7vw,66px);line-height:1.12}
+.hero p{max-width:720px;margin:20px auto;color:var(--muted)}
+.btn{display:inline-block;padding:11px 20px;margin:5px;
+ border-radius:8px;background:var(--blue);color:#08111e;font-weight:700}
+.btn.alt{background:transparent;border:1px solid var(--border);color:white}
+main{max-width:1050px;margin:auto;padding:35px 22px}
+section{padding:35px 0;scroll-margin-top:20px}
+h2{font-size:28px;margin-bottom:5px}
+.lead,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:20px}
+.card p{color:var(--muted);font-size:14px}
+.flow{display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:10px;margin:30px 0}
+.flow div{background:var(--panel);border:1px solid var(--border);
+ padding:12px;border-radius:8px;text-align:center}
+.flow b{color:var(--blue)}
+pre{background:#080e19;border:1px solid var(--border);
+ padding:17px;border-radius:9px;overflow-x:auto;color:#b9d2ec;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab,.copy{cursor:pointer;border:1px solid var(--border);
+ background:var(--panel);color:white;padding:10px 15px;border-radius:7px}
+.tab.active{border-color:var(--blue);background:#1c3557}
+.panel{display:none}
+.panel.active{display:block}
+.copy{background:#1c3557;margin:10px 0}
+.notice{padding:14px 18px;background:var(--panel);
+ border-left:3px solid var(--blue);margin:20px 0;color:var(--muted)}
+.warning{border-color:#fbbf24}
+footer{padding:35px;text-align:center;border-top:1px solid var(--border);
+ color:var(--muted);font-size:13px}
+@media(max-width:600px){header{justify-content:center}
+nav{justify-content:center}.hero{padding:65px 18px}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">UNBOUND<span> / LOCAL DNS</span></div>
-  <nav>
-    <a href="#architecture">Architecture</a>
-    <a href="#configuration">Configuration</a>
-    <a href="#installation">Installation</a>
-    <a href="#security">Security</a>
-  </nav>
+ <div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+ <nav>
+  <a href="#about">About</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#config">Configuration</a>
+  <a href="#install">Installation</a>
+  <a href="#docs">Documentation</a>
+ </nav>
 </header>
 
-<section class="hero">
-  <span class="tag">IPV4 · PRIVATE NETWORK · DNSSEC</span>
-  <h1>Your network.<br> Your DNS. Your rules.</h1>
-  <p>
-    A practical, performance-conscious Unbound configuration
-    for local networks using AdGuard Home or Pi-hole.
-    Recursive DNS, caching, DNSSEC and privacy without
-    relying on public DNS resolvers.
-  </p>
-  <a class="btn" href="#configuration">Get configuration</a>
-  <a class="btn secondary" href="#architecture">Explore architecture</a>
+<div class="hero">
+ <span class="tag">IPV4 · DNSSEC · RECURSIVE DNS</span>
+ <h1>Your network.<br>Your DNS. Your rules.</h1>
+ <p>Lightweight recursive DNS for private networks using AdGuard Home or Pi-hole.
+ Originally tested on Raspberry Pi 3B+ running Raspberry Pi OS.</p>
+ <a class="btn" href="#config">Get configuration</a>
+ <a class="btn alt" href="#docs">Documentation</a>
+</div>
+
+<main>
+<section id="about">
+ <h2>About the project</h2>
+ <p class="lead">A practical, privacy-conscious Unbound configuration for local networks.</p>
+ <div class="grid">
+  <div class="card"><h3>IPv4 transport</h3><p>IPv4 DNS communication without requiring IPv6 transport.</p></div>
+  <div class="card"><h3>DNSSEC</h3><p>Cryptographic DNS validation with a maintained root trust anchor.</p></div>
+  <div class="card"><h3>Low overhead</h3><p>Conservative caching and resource settings for small Linux systems.</p></div>
+  <div class="card"><h3>Local filtering</h3><p>Designed to complement AdGuard Home and Pi-hole.</p></div>
+ </div>
 </section>
 
-<section class="container" id="architecture">
-  <h2>How it works</h2>
-  <p class="lead">Local filtering combined with independent recursive DNS resolution.</p>
-
-  <div class="flow">
-    <div>Client devices<br><small>PC / Mobile / IoT</small></div>
-    <span>→</span>
-    <div>AGH / Pi-hole<br><small>Filtering DNS</small></div>
-    <span>→</span>
-    <div>Unbound<br><small>127.0.0.1:5335</small></div>
-    <span>→</span>
-    <div>DNS root & authoritative servers<br><small>Recursive resolution</small></div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3>Filtering</h3>
-      <p>AdGuard Home or Pi-hole handles blocklists, local DNS records and client policies.</p>
-    </div>
-    <div class="card">
-      <h3>Recursive DNS</h3>
-      <p>Unbound independently resolves public DNS names rather than forwarding every request to a public resolver.</p>
-    </div>
-    <div class="card">
-      <h3>Local caching</h3>
-      <p>Previously resolved records can be served from cache, reducing repeated upstream lookups.</p>
-    </div>
-  </div>
+<section id="architecture">
+ <h2>DNS architecture</h2>
+ <p class="lead">Filtering and recursive resolution work together.</p>
+ <div class="flow">
+  <div>Clients</div><b>→</b>
+  <div>AGH / Pi-hole</div><b>→</b>
+  <div>Unbound<br>127.0.0.1:5335</div><b>→</b>
+  <div>DNS hierarchy</div>
+ </div>
+ <div class="notice">Unbound performs recursive resolution. AdGuard Home or Pi-hole handles filtering, blocklists and local DNS policies.</div>
 </section>
 
-<section class="container" id="configuration">
-  <h2>Unbound configuration</h2>
-  <p class="lead">Choose the configuration matching your filtering DNS software.</p>
-
-  <div class="notice">
-    Assumptions: Unbound and your DNS filtering service run on the
-    same machine. Unbound listens only on localhost, port 5335.
-    Adapt paths, permissions and resource limits to your OS.
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('unbound',this)">Unbound</button>
-    <button class="tab" onclick="showTab('agh',this)">AdGuard Home</button>
-    <button class="tab" onclick="showTab('pihole',this)">Pi-hole</button>
-  </div>
-
-  <div id="unbound" class="panel active">
-    <h3>unbound.conf</h3>
-    <button class="copy" onclick="copyCode('unbound-code',this)">Copy configuration</button>
-<pre><code id="unbound-code">server:
-    # Listen locally only
+<section id="config">
+ <h2>Configuration downloads</h2>
+ <p class="lead">Choose the profile appropriate for your hardware.</p>
+ <div class="tabs">
+  <button class="tab active" onclick="show('stable',this)">Stable</button>
+  <button class="tab" onclick="show('balanced',this)">Balanced</button>
+  <button class="tab" onclick="show('upstream',this)">DNS upstream</button>
+ </div>
+ <div class="panel active" id="stable">
+  <h3>Raspberry Pi reference profile</h3>
+  <p class="muted">16 MB message cache · 32 MB RRset cache · 2 threads</p>
+  <button class="copy" onclick="copy('stable-code',this)">Copy configuration</button>
+<pre><code id="stable-code">server:
     interface: 127.0.0.1
     port: 5335
 
-    # IPv4 transport only
     do-ip4: yes
     do-ip6: no
     do-udp: yes
     do-tcp: yes
 
-    # Privacy
     hide-identity: yes
     hide-version: yes
     qname-minimisation: yes
     minimal-responses: yes
 
-    # Security
     harden-glue: yes
     harden-dnssec-stripped: yes
     harden-below-nxdomain: yes
-    harden-referral-path: no
     aggressive-nsec: yes
-    unwanted-reply-threshold: 10000000
 
-    # DNSSEC
-    auto-trust-anchor-file: "/var/lib/unbound/root.key"
-
-    # Cache
-    msg-cache-size: 64m
-    rrset-cache-size: 128m
-    cache-max-ttl: 86400
+    msg-cache-size: 16m
+    rrset-cache-size: 32m
     cache-min-ttl: 0
-    infra-cache-numhosts: 10000
+    cache-max-ttl: 86400
 
-    # Performance
-    prefetch: yes
-    prefetch-key: yes
-    serve-expired: yes
-    serve-expired-ttl: 86400
-    serve-expired-reply-ttl: 30
-    edns-buffer-size: 1232
-
-    # Resource management
     num-threads: 2
     msg-cache-slabs: 2
     rrset-cache-slabs: 2
     infra-cache-slabs: 2
     key-cache-slabs: 2
 
-    # Access control
+    prefetch: yes
+    prefetch-key: yes
+
+    serve-expired: yes
+    serve-expired-ttl: 86400
+    serve-expired-reply-ttl: 30
+
+    edns-buffer-size: 1232
     access-control: 127.0.0.0/8 allow</code></pre>
-  </div>
-
-  <div id="agh" class="panel">
-    <h3>AdGuard Home upstream DNS</h3>
-    <p>In Settings → DNS settings → Upstream DNS servers:</p>
-    <button class="copy" onclick="copyCode('agh-code',this)">Copy upstream</button>
-<pre><code id="agh-code">127.0.0.1:5335</code></pre>
-    <div class="notice">
-      Disable any upstream configuration that sends queries back
-      to AdGuard Home, which would create a DNS loop.
-    </div>
-  </div>
-
-  <div id="pihole" class="panel">
-    <h3>Pi-hole upstream DNS</h3>
-    <p>Open Settings → DNS and configure a custom IPv4 upstream:</p>
-    <button class="copy" onclick="copyCode('pihole-code',this)">Copy upstream</button>
-<pre><code id="pihole-code">127.0.0.1#5335</code></pre>
-    <p>Leave the standard public upstream providers disabled if you intend to use Unbound as the sole upstream resolver.</p>
-  </div>
+ </div>
+ <div class="panel" id="balanced">
+  <h3>General Linux profile</h3>
+  <p class="muted">32 MB message cache · 64 MB RRset cache · 2 threads</p>
+  <button class="copy" onclick="copy('balanced-code',this)">Copy configuration</button>
+<pre><code id="balanced-code">server:
+    interface: 127.0.0.1
+    port: 5335
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+    hide-identity: yes
+    hide-version: yes
+    qname-minimisation: yes
+    minimal-responses: yes
+    harden-glue: yes
+    harden-dnssec-stripped: yes
+    harden-below-nxdomain: yes
+    aggressive-nsec: yes
+    msg-cache-size: 32m
+    rrset-cache-size: 64m
+    cache-min-ttl: 0
+    cache-max-ttl: 86400
+    num-threads: 2
+    msg-cache-slabs: 2
+    rrset-cache-slabs: 2
+    infra-cache-slabs: 2
+    key-cache-slabs: 2
+    prefetch: yes
+    prefetch-key: yes
+    serve-expired: yes
+    serve-expired-ttl: 86400
+    serve-expired-reply-ttl: 30
+    edns-buffer-size: 1232
+    access-control: 127.0.0.0/8 allow</code></pre>
+ </div>
+ <div class="panel" id="upstream">
+  <h3>Filtering DNS upstream</h3>
+  <p>AdGuard Home:</p>
+  <pre><code>127.0.0.1:5335</code></pre>
+  <p>Pi-hole:</p>
+  <pre><code>127.0.0.1#5335</code></pre>
+  <p class="muted">Use the matching integration guide for your deployment.</p>
+ </div>
+ <div class="notice warning">DNSSEC trust-anchor configuration is distribution-specific. These configuration profiles require a working root trust anchor. See the documentation before deployment.</div>
 </section>
 
-<section class="container" id="installation">
-  <h2>Installation</h2>
-  <p class="lead">Example for Debian/Ubuntu-based systems.</p>
-
-  <div class="card">
-    <h3>1. Install Unbound</h3>
-<pre><code>sudo apt update
-sudo apt install unbound dns-root-data</code></pre>
-
-    <h3>2. Create a dedicated configuration</h3>
-<pre><code>sudo nano /etc/unbound/unbound.conf.d/local-dns.conf</code></pre>
-
-    <h3>3. Validate configuration</h3>
-<pre><code>sudo unbound-checkconf</code></pre>
-
-    <h3>4. Restart service</h3>
-<pre><code>sudo systemctl enable unbound
-sudo systemctl restart unbound
-sudo systemctl status unbound</code></pre>
-
-    <h3>5. Test DNS resolution</h3>
-<pre><code>dig @127.0.0.1 -p 5335 example.com A
-dig @127.0.0.1 -p 5335 cloudflare.com A</code></pre>
-  </div>
-
-  <div class="notice warning">
-    Check the distribution's DNSSEC trust-anchor setup before
-    enabling the service. The root.key path above is a common
-    Debian/Ubuntu path, not a universal one. Ensure the service
-    can read and update it.
-  </div>
+<section id="install">
+ <h2>Quick installation</h2>
+ <p class="lead">Example for Raspberry Pi OS, Debian and Ubuntu.</p>
+ <div class="card">
+  <pre><code>sudo apt update
+sudo apt install unbound dns-root-data dnsutils</code></pre>
+  <p>Create your Unbound configuration in the appropriate directory, then validate:</p>
+  <pre><code>sudo unbound-checkconf
+sudo systemctl enable unbound
+sudo systemctl restart unbound</code></pre>
+  <p>Test resolution:</p>
+  <pre><code>dig @127.0.0.1 -p 5335 example.com A</code></pre>
+ </div>
 </section>
 
-<section class="container" id="security">
-  <h2>Security & best practices</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>IPv4 transport</h3>
-      <p>Unbound uses IPv4 for its network communications. This does not automatically remove AAAA records from DNS responses.</p>
-    </div>
-    <div class="card">
-      <h3>DNSSEC validation</h3>
-      <p>Validate DNSSEC with a correctly maintained root trust anchor.</p>
-    </div>
-    <div class="card">
-      <h3>No open resolver</h3>
-      <p>Keep Unbound bound to localhost unless remote access is explicitly required and protected.</p>
-    </div>
-    <div class="card">
-      <h3>Firewall</h3>
-      <p>Do not expose Unbound's recursive service directly to the public internet.</p>
-    </div>
-  </div>
+<section id="docs">
+ <h2>Documentation</h2>
+ <div class="grid">
+  <div class="card"><h3>Raspberry Pi</h3><p>Reference hardware and performance considerations.</p><a href="docs/raspberry-pi.md">Read guide →</a></div>
+  <div class="card"><h3>Installation</h3><p>Setup and service management.</p><a href="docs/installation.md">Read guide →</a></div>
+  <div class="card"><h3>AdGuard Home</h3><p>Upstream configuration.</p><a href="integrations/adguard-home.md">Read guide →</a></div>
+  <div class="card"><h3>Pi-hole</h3><p>Custom upstream configuration.</p><a href="integrations/pi-hole.md">Read guide →</a></div>
+  <div class="card"><h3>DNSSEC</h3><p>Trust anchors and validation.</p><a href="docs/dnssec.md">Read guide →</a></div>
+  <div class="card"><h3>Troubleshooting</h3><p>Diagnostics and common problems.</p><a href="docs/troubleshooting.md">Read guide →</a></div>
+  <div class="card"><h3>Debian / Ubuntu</h3><p>Distribution-specific considerations.</p><a href="docs/debian-ubuntu.md">Read guide →</a></div>
+  <div class="card"><h3>Docker</h3><p>Container networking considerations.</p><a href="docs/docker.md">Read guide →</a></div>
+ </div>
 </section>
 
-<section class="container">
-  <h2>Performance notes</h2>
-  <div class="card">
-    <ul>
-      <li>Cache sizes should match available RAM and network usage.</li>
-      <li>Two threads are a starting point, not a universal optimum.</li>
-      <li>Prefetch can refresh frequently requested records.</li>
-      <li>Serve-expired can improve resilience during upstream outages.</li>
-      <li>Measure performance before increasing cache sizes or thread counts.</li>
-      <li>Keep Unbound and its root trust anchor updated.</li>
-    </ul>
-  </div>
+<section>
+ <h2>Compatibility and testing</h2>
+ <div class="card">
+  <p><strong>Reference tested platform:</strong> Raspberry Pi 3B+ with Raspberry Pi OS.</p>
+  <p><strong>Compatibility targets:</strong> Debian, Ubuntu, Proxmox guests and Docker deployments.</p>
+  <p class="muted">Compatibility targets are not automatically tested platforms. Contributions and reproducible benchmarks are welcome.</p>
+ </div>
 </section>
+</main>
 
 <footer>
-  <p><strong>UNBOUND / LOCAL DNS</strong></p>
-  <p>Community configuration resource · IPv4-focused local DNS</p>
-  <p>Review and adapt all settings to your network before deployment.</p>
-  <p>Unbound is open-source software. See the official documentation:
-    <a href="https://unbound.docs.nlnetlabs.nl/" target="_blank" rel="noopener">NLnet Labs Unbound</a>
-  </p>
+ <strong>PI-UNBOUND DNS</strong>
+ <p>Your network. Your DNS. Your rules.</p>
+ <p><a href="https://github.com/">GitHub</a> ·
+ <a href="https://unbound.docs.nlnetlabs.nl/">Unbound documentation</a></p>
+ <p>Community project · MIT License</p>
 </footer>
 
 <script>
-function showTab(id,button) {
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  button.classList.add('active');
+function show(id,button){
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ button.classList.add('active');
 }
-async function copyCode(id,button) {
-  const text=document.getElementById(id).innerText;
-  try {
-    await navigator.clipboard.writeText(text);
-    const old=button.innerText;
-    button.innerText='Copied!';
-    setTimeout(()=>button.innerText=old,1500);
-  } catch(e) {
-    button.innerText='Copy unavailable';
-  }
+async function copy(id,button){
+ try{
+  await navigator.clipboard.writeText(document.getElementById(id).innerText);
+  const old=button.innerText;
+  button.innerText='Copied!';
+  setTimeout(()=>button.innerText=old,1500);
+ }catch(e){button.innerText='Copy unavailable';}
 }
 </script>
 </body>
