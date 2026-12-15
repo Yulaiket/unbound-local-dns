@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1120">
+<meta name="description" content="Configure Pi-hole with Pi-Unbound DNS for private recursive IPv4 DNS.">
+<title>Pi-hole Integration | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.integration-flow {
+ display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:10px;margin:25px 0;
+}
+.integration-flow div {
+ background:#121c2e;border:1px solid #293950;
+ border-radius:9px;padding:14px;text-align:center;
+}
+.integration-flow strong {color:#60a5fa}
+.step {
+ border-left:2px solid #60a5fa;
+ padding:5px 0 5px 20px;margin:25px 0;
+}
+.copy {margin:8px 0}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+ <nav>
+  <a href="../index.html">Home</a>
+  <a href="../index.html#config">Configuration</a>
+  <a href="../docs/installation.html">Installation</a>
+  <a href="../integrations/adguard-home.html">AdGuard Home</a>
+  <a href="../index.html#docs">Documentation</a>
+ </nav>
+</header>
+
+<div class="hero">
+ <span class="tag">DNS INTEGRATION</span>
+ <h1>Pi-hole</h1>
+ <p>Combine Pi-hole DNS filtering with Unbound's full recursive DNS resolution.</p>
+</div>
+
+<main>
+
+<section>
+ <h2>Overview</h2>
+ <p class="lead">
+ Pi-hole manages DNS filtering, blocklists and local DNS records.
+ Unbound provides recursive DNS resolution and DNSSEC validation.
+ </p>
+
+ <div class="integration-flow">
+  <div>Client devices</div>
+  <strong>→</strong>
+  <div><strong>Pi-hole</strong><br>Filtering</div>
+  <strong>→</strong>
+  <div><strong>Unbound</strong><br>127.0.0.1:5335</div>
+  <strong>→</strong>
+  <div>DNS hierarchy</div>
+ </div>
+
+ <div class="card">
+  <h3>Reference configuration</h3>
+  <table>
+   <tr><th>Component</th><th>Setting</th></tr>
+   <tr><td>Resolver</td><td>Unbound</td></tr>
+   <tr><td>Filtering service</td><td>Pi-hole</td></tr>
+   <tr><td>Unbound address</td><td>127.0.0.1</td></tr>
+   <tr><td>Unbound port</td><td>5335</td></tr>
+   <tr><td>Transport</td><td>IPv4</td></tr>
+   <tr><td>DNSSEC</td><td>Enabled in Unbound</td></tr>
+  </table>
+ </div>
+</section>
+
+<section>
+ <h2>1. Install Unbound</h2>
+ <p>Install Unbound on the same machine as Pi-hole.</p>
+ <pre><code>sudo apt update
+sudo apt install unbound dns-root-data dnsutils</code></pre>
+ <p>Download the official project configuration:</p>
+ <a class="btn" href="../configs/unbound.conf" download>
+  Download recommended configuration
+ </a>
+ <div class="notice warning">
+ This configuration is designed for same-machine operation. Verify the configuration path, trust-anchor setup and service permissions for your Linux distribution.
+ </div>
+</section>
+
+<section>
+ <h2>2. Configure Unbound</h2>
+ <div class="step">
+  <h3>Validate the configuration</h3>
+  <pre><code>sudo unbound-checkconf</code></pre>
+ </div>
+ <div class="step">
+  <h3>Enable and restart Unbound</h3>
+  <pre><code>sudo systemctl enable unbound
+sudo systemctl restart unbound</code></pre>
+ </div>
+ <div class="step">
+  <h3>Check service status</h3>
+  <pre><code>sudo systemctl status unbound</code></pre>
+ </div>
+</section>
+
+<section>
+ <h2>3. Configure Pi-hole</h2>
+ <p>Open the Pi-hole administration interface.</p>
+ <div class="card">
+  <h3>Navigate to DNS settings</h3>
+  <p>Settings → DNS</p>
+  <p>Configure the custom IPv4 upstream resolver:</p>
+  <pre><code id="pihole-upstream">127.0.0.1#5335</code></pre>
+  <button class="copy" onclick="copyText('pihole-upstream',this)">Copy upstream address</button>
+ </div>
+ <p>Save your settings.</p>
+</section>
+
+<section>
+ <h2>4. Configure upstream behavior</h2>
+ <p>If Unbound is intended to handle all ordinary external DNS requests, disable other public upstream providers.</p>
+ <div class="notice">
+ Pi-hole continues to manage filtering and local DNS records. Unbound performs recursive DNS resolution.
+ </div>
+</section>
+
+<section>
+ <h2>5. Test Unbound directly</h2>
+ <pre><code>dig @127.0.0.1 -p 5335 example.com A</code></pre>
+ <p>Test TCP as well:</p>
+ <pre><code>dig +tcp @127.0.0.1 -p 5335 example.com A</code></pre>
+</section>
+
+<section>
+ <h2>6. Test Pi-hole</h2>
+ <pre><code>dig @127.0.0.1 example.com A</code></pre>
+ <p>Assumes Pi-hole listens on localhost port 53.</p>
+ <p>Review the Pi-hole query log to confirm that requests are being processed.</p>
+</section>
+
+<section>
+ <h2>7. DNSSEC validation</h2>
+ <p>Test a signed domain:</p>
+ <pre><code>dig @127.0.0.1 -p 5335 cloudflare.com A +dnssec</code></pre>
+ <p>Test a deliberately broken DNSSEC domain:</p>
+ <pre><code>dig @127.0.0.1 -p 5335 dnssec-failed.org A</code></pre>
+ <p>A correctly validating resolver should reject bogus DNSSEC data, typically with SERVFAIL.</p>
+</section>
+
+<section>
+ <h2>8. Troubleshooting</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>Connection refused</h3>
+   <pre><code>sudo ss -lntup | grep 5335</code></pre>
+   <p>Check Unbound listening status.</p>
+  </div>
+  <div class="card">
+   <h3>DNS timeout</h3>
+   <pre><code>sudo journalctl -u unbound -n 50</code></pre>
+   <p>Inspect service logs and network connectivity.</p>
+  </div>
+  <div class="card">
+   <h3>DNS loop</h3>
+   <p>Make sure Unbound does not forward requests back to Pi-hole.</p>
+  </div>
+  <div class="card">
+   <h3>DNSSEC failure</h3>
+   <p>Check the root trust anchor, system clock and validation logs.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Expected result</h2>
+ <div class="card">
+  <ul>
+   <li>Pi-hole manages DNS filtering and blocklists.</li>
+   <li>Unbound provides recursive DNS resolution.</li>
+   <li>DNSSEC validation is performed by Unbound.</li>
+   <li>IPv4 is used for DNS transport.</li>
+   <li>Both services operate on the same machine.</li>
+  </ul>
+ </div>
+</section>
+
+<section>
+ <h2>Related documentation</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>Recommended configuration</h3>
+   <a href="../configs/unbound.conf">View configuration →</a>
+  </div>
+  <div class="card">
+   <h3>Installation</h3>
+   <a href="../docs/installation.html">Installation guide →</a>
+  </div>
+  <div class="card">
+   <h3>DNSSEC</h3>
+   <a href="../docs/dnssec.html">DNSSEC guide →</a>
+  </div>
+  <div class="card">
+   <h3>Troubleshooting</h3>
+   <a href="../docs/troubleshooting.html">Troubleshooting guide →</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <strong>PI-UNBOUND DNS</strong>
+ <p>Your network. Your DNS. Your rules.</p>
+ <p>Pi-hole integration documentation</p>
+ <a href="../index.html">Back to homepage</a>
+</footer>
+
+<script>
+async function copyText(id,button) {
+ try {
+  await navigator.clipboard.writeText(
+   document.getElementById(id).innerText
+  );
+  const old=button.innerText;
+  button.innerText="Copied!";
+  setTimeout(()=>button.innerText=old,1500);
+ } catch(e) {
+  button.innerText="Copy unavailable";
+ }
+}
+</script>
+
+</body>
+</html>
