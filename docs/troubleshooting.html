@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">SUPPORT AND DIAGNOSTICS</span>
+<h1>Troubleshooting</h1>
+<p>Diagnose common Unbound, DNSSEC and AdGuard Home integration issues.</p>
+</div>
+
+<main>
+<section>
+<h2>Unbound will not start</h2>
+<p>Check the configuration:</p>
+<pre><code>sudo unbound-checkconf</code></pre>
+<p>Inspect service status and logs:</p>
+<pre><code>sudo systemctl status unbound
+sudo journalctl -u unbound -n 100 --no-pager</code></pre>
+</section>
+
+<section>
+<h2>Port 5335 is unavailable</h2>
+<pre><code>sudo ss -lntup | grep 5335</code></pre>
+<p>Check whether another service is already listening on the port.</p>
+</section>
+
+<section>
+<h2>DNS queries time out</h2>
+<div class="card">
+<p>Check the following:</p>
+<ul>
+<li>IPv4 connectivity.</li>
+<li>Outbound UDP port 53.</li>
+<li>Outbound TCP port 53.</li>
+<li>Firewall rules.</li>
+<li>System clock.</li>
+<li>DNSSEC trust-anchor availability.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>DNSSEC validation failures</h2>
+<pre><code>sudo journalctl -u unbound --since today</code></pre>
+<p>Check system time, root trust-anchor permissions and network access to authoritative DNS servers.</p>
+</section>
+
+<section>
+<h2>AdGuard Home DNS loop</h2>
+<p>Verify the DNS request flow:</p>
+<div class="card">
+<p><strong>Correct:</strong></p>
+<pre><code>Client → AdGuard Home → Unbound</code></pre>
+<p><strong>Incorrect:</strong></p>
+<pre><code>AdGuard Home → Unbound → AdGuard Home</code></pre>
+<p>Unbound should not forward requests back to AdGuard Home in this architecture.</p>
+</div>
+</section>
+
+<section>
+<h2>Remote control errors</h2>
+<p>The submitted configuration enables Unbound remote control.</p>
+<pre><code>sudo unbound-control status</code></pre>
+<p>If this fails, check control-key initialization, socket permissions and the control interface configuration.</p>
+</section>
+
+<section>
+<h2>Performance problems</h2>
+<p>Check CPU, memory, network latency and cache behavior before changing configuration values.</p>
+</section>
+
+<section>
+<h2>Reporting a problem</h2>
+<div class="card">
+<p>Include the following information when submitting an issue:</p>
+<ul>
+<li>Hardware model.</li>
+<li>Operating system and version.</li>
+<li>Unbound version.</li>
+<li>AdGuard Home or Pi-hole version.</li>
+<li>Relevant diagnostic logs.</li>
+<li>Steps to reproduce the problem.</li>
+</ul>
+<p>Remove private IP information, credentials and other sensitive data where appropriate.</p>
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · Troubleshooting documentation</footer>
+</body>
+</html>
