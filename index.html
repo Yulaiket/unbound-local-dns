@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Unbound Local DNS | IPv4</title>
+<meta name="description" content="Optimized Unbound DNS configuration for private IPv4 networks running AdGuard Home or Pi-hole.">
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#121c2e;
+  --border:#26364d;
+  --text:#e5edf7;
+  --muted:#9aabc1;
+  --blue:#60a5fa;
+  --green:#34d399;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.7 system-ui,-apple-system,sans-serif;
+}
+header {
+  border-bottom:1px solid var(--border);
+  padding:18px 6%;display:flex;justify-content:space-between;
+  align-items:center;gap:20px;flex-wrap:wrap;
+}
+.brand {font-weight:800;font-size:19px}
+.brand span {color:var(--blue)}
+nav {display:flex;gap:20px;flex-wrap:wrap}
+a {color:var(--blue);text-decoration:none}
+nav a {color:var(--muted);font-size:14px}
+a:hover {color:white}
+.hero {
+  padding:100px 20px 85px;text-align:center;
+  background:radial-gradient(ellipse at top,#1c3557 0%,var(--bg) 65%);
+}
+.tag {
+  display:inline-block;border:1px solid #28634f;color:var(--green);
+  padding:5px 13px;border-radius:30px;font-size:12px;
+  letter-spacing:1px;
+}
+h1 {font-size:clamp(38px,7vw,65px);line-height:1.1;margin:24px 0}
+.hero p {max-width:700px;margin:0 auto 30px;color:var(--muted);font-size:18px}
+.btn {
+  display:inline-block;background:var(--blue);color:#07111f;
+  font-weight:700;padding:12px 22px;border-radius:8px;margin:5px;
+}
+.btn.secondary {background:transparent;color:var(--text);border:1px solid var(--border)}
+.container {max-width:1050px;margin:auto;padding:55px 22px}
+h2 {font-size:29px;margin-bottom:8px}
+h3 {margin-top:0}
+.lead {color:var(--muted);margin-top:0}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:22px;
+}
+.card p {color:var(--muted);font-size:14px}
+code {color:var(--green)}
+pre {
+  background:#080e19;border:1px solid var(--border);
+  border-radius:10px;padding:20px;overflow-x:auto;
+  font-size:13px;line-height:1.65;color:#c5d8ed;
+}
+pre code {color:inherit}
+.tabs {display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab {
+  background:var(--panel);border:1px solid var(--border);
+  padding:10px 17px;border-radius:7px;color:var(--text);
+  cursor:pointer;
+}
+.tab.active {background:#1c3b5d;border-color:var(--blue)}
+.panel {display:none}
+.panel.active {display:block}
+.copy {
+  background:#1c3557;color:white;border:0;border-radius:6px;
+  padding:8px 13px;cursor:pointer;margin:5px 0 10px;
+}
+.notice {
+  border-left:3px solid var(--blue);padding:12px 17px;
+  background:var(--panel);color:var(--muted);margin:20px 0;
+}
+.warning {border-left-color:#fbbf24}
+.flow {
+  display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:10px;margin:30px 0;
+}
+.flow div {
+  background:var(--panel);border:1px solid var(--border);
+  padding:14px;border-radius:9px;text-align:center;
+}
+.flow span {color:var(--blue);font-weight:bold}
+footer {
+  border-top:1px solid var(--border);padding:30px;
+  text-align:center;color:var(--muted);font-size:13px;
+}
+section {scroll-margin-top:25px}
+@media(max-width:600px) {
+  header {justify-content:center}
+  nav {justify-content:center}
+  .hero {padding:65px 18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">UNBOUND<span> / LOCAL DNS</span></div>
+  <nav>
+    <a href="#architecture">Architecture</a>
+    <a href="#configuration">Configuration</a>
+    <a href="#installation">Installation</a>
+    <a href="#security">Security</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <span class="tag">IPV4 · PRIVATE NETWORK · DNSSEC</span>
+  <h1>Your network.<br> Your DNS. Your rules.</h1>
+  <p>
+    A practical, performance-conscious Unbound configuration
+    for local networks using AdGuard Home or Pi-hole.
+    Recursive DNS, caching, DNSSEC and privacy without
+    relying on public DNS resolvers.
+  </p>
+  <a class="btn" href="#configuration">Get configuration</a>
+  <a class="btn secondary" href="#architecture">Explore architecture</a>
+</section>
+
+<section class="container" id="architecture">
+  <h2>How it works</h2>
+  <p class="lead">Local filtering combined with independent recursive DNS resolution.</p>
+
+  <div class="flow">
+    <div>Client devices<br><small>PC / Mobile / IoT</small></div>
+    <span>→</span>
+    <div>AGH / Pi-hole<br><small>Filtering DNS</small></div>
+    <span>→</span>
+    <div>Unbound<br><small>127.0.0.1:5335</small></div>
+    <span>→</span>
+    <div>DNS root & authoritative servers<br><small>Recursive resolution</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Filtering</h3>
+      <p>AdGuard Home or Pi-hole handles blocklists, local DNS records and client policies.</p>
+    </div>
+    <div class="card">
+      <h3>Recursive DNS</h3>
+      <p>Unbound independently resolves public DNS names rather than forwarding every request to a public resolver.</p>
+    </div>
+    <div class="card">
+      <h3>Local caching</h3>
+      <p>Previously resolved records can be served from cache, reducing repeated upstream lookups.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container" id="configuration">
+  <h2>Unbound configuration</h2>
+  <p class="lead">Choose the configuration matching your filtering DNS software.</p>
+
+  <div class="notice">
+    Assumptions: Unbound and your DNS filtering service run on the
+    same machine. Unbound listens only on localhost, port 5335.
+    Adapt paths, permissions and resource limits to your OS.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('unbound',this)">Unbound</button>
+    <button class="tab" onclick="showTab('agh',this)">AdGuard Home</button>
+    <button class="tab" onclick="showTab('pihole',this)">Pi-hole</button>
+  </div>
+
+  <div id="unbound" class="panel active">
+    <h3>unbound.conf</h3>
+    <button class="copy" onclick="copyCode('unbound-code',this)">Copy configuration</button>
+<pre><code id="unbound-code">server:
+    # Listen locally only
+    interface: 127.0.0.1
+    port: 5335
+
+    # IPv4 transport only
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+
+    # Privacy
+    hide-identity: yes
+    hide-version: yes
+    qname-minimisation: yes
+    minimal-responses: yes
+
+    # Security
+    harden-glue: yes
+    harden-dnssec-stripped: yes
+    harden-below-nxdomain: yes
+    harden-referral-path: no
+    aggressive-nsec: yes
+    unwanted-reply-threshold: 10000000
+
+    # DNSSEC
+    auto-trust-anchor-file: "/var/lib/unbound/root.key"
+
+    # Cache
+    msg-cache-size: 64m
+    rrset-cache-size: 128m
+    cache-max-ttl: 86400
+    cache-min-ttl: 0
+    infra-cache-numhosts: 10000
+
+    # Performance
+    prefetch: yes
+    prefetch-key: yes
+    serve-expired: yes
+    serve-expired-ttl: 86400
+    serve-expired-reply-ttl: 30
+    edns-buffer-size: 1232
+
+    # Resource management
+    num-threads: 2
+    msg-cache-slabs: 2
+    rrset-cache-slabs: 2
+    infra-cache-slabs: 2
+    key-cache-slabs: 2
+
+    # Access control
+    access-control: 127.0.0.0/8 allow</code></pre>
+  </div>
+
+  <div id="agh" class="panel">
+    <h3>AdGuard Home upstream DNS</h3>
+    <p>In Settings → DNS settings → Upstream DNS servers:</p>
+    <button class="copy" onclick="copyCode('agh-code',this)">Copy upstream</button>
+<pre><code id="agh-code">127.0.0.1:5335</code></pre>
+    <div class="notice">
+      Disable any upstream configuration that sends queries back
+      to AdGuard Home, which would create a DNS loop.
+    </div>
+  </div>
+
+  <div id="pihole" class="panel">
+    <h3>Pi-hole upstream DNS</h3>
+    <p>Open Settings → DNS and configure a custom IPv4 upstream:</p>
+    <button class="copy" onclick="copyCode('pihole-code',this)">Copy upstream</button>
+<pre><code id="pihole-code">127.0.0.1#5335</code></pre>
+    <p>Leave the standard public upstream providers disabled if you intend to use Unbound as the sole upstream resolver.</p>
+  </div>
+</section>
+
+<section class="container" id="installation">
+  <h2>Installation</h2>
+  <p class="lead">Example for Debian/Ubuntu-based systems.</p>
+
+  <div class="card">
+    <h3>1. Install Unbound</h3>
+<pre><code>sudo apt update
+sudo apt install unbound dns-root-data</code></pre>
+
+    <h3>2. Create a dedicated configuration</h3>
+<pre><code>sudo nano /etc/unbound/unbound.conf.d/local-dns.conf</code></pre>
+
+    <h3>3. Validate configuration</h3>
+<pre><code>sudo unbound-checkconf</code></pre>
+
+    <h3>4. Restart service</h3>
+<pre><code>sudo systemctl enable unbound
+sudo systemctl restart unbound
+sudo systemctl status unbound</code></pre>
+
+    <h3>5. Test DNS resolution</h3>
+<pre><code>dig @127.0.0.1 -p 5335 example.com A
+dig @127.0.0.1 -p 5335 cloudflare.com A</code></pre>
+  </div>
+
+  <div class="notice warning">
+    Check the distribution's DNSSEC trust-anchor setup before
+    enabling the service. The root.key path above is a common
+    Debian/Ubuntu path, not a universal one. Ensure the service
+    can read and update it.
+  </div>
+</section>
+
+<section class="container" id="security">
+  <h2>Security & best practices</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>IPv4 transport</h3>
+      <p>Unbound uses IPv4 for its network communications. This does not automatically remove AAAA records from DNS responses.</p>
+    </div>
+    <div class="card">
+      <h3>DNSSEC validation</h3>
+      <p>Validate DNSSEC with a correctly maintained root trust anchor.</p>
+    </div>
+    <div class="card">
+      <h3>No open resolver</h3>
+      <p>Keep Unbound bound to localhost unless remote access is explicitly required and protected.</p>
+    </div>
+    <div class="card">
+      <h3>Firewall</h3>
+      <p>Do not expose Unbound's recursive service directly to the public internet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <h2>Performance notes</h2>
+  <div class="card">
+    <ul>
+      <li>Cache sizes should match available RAM and network usage.</li>
+      <li>Two threads are a starting point, not a universal optimum.</li>
+      <li>Prefetch can refresh frequently requested records.</li>
+      <li>Serve-expired can improve resilience during upstream outages.</li>
+      <li>Measure performance before increasing cache sizes or thread counts.</li>
+      <li>Keep Unbound and its root trust anchor updated.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><strong>UNBOUND / LOCAL DNS</strong></p>
+  <p>Community configuration resource · IPv4-focused local DNS</p>
+  <p>Review and adapt all settings to your network before deployment.</p>
+  <p>Unbound is open-source software. See the official documentation:
+    <a href="https://unbound.docs.nlnetlabs.nl/" target="_blank" rel="noopener">NLnet Labs Unbound</a>
+  </p>
+</footer>
+
+<script>
+function showTab(id,button) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  button.classList.add('active');
+}
+async function copyCode(id,button) {
+  const text=document.getElementById(id).innerText;
+  try {
+    await navigator.clipboard.writeText(text);
+    const old=button.innerText;
+    button.innerText='Copied!';
+    setTimeout(()=>button.innerText=old,1500);
+  } catch(e) {
+    button.innerText='Copy unavailable';
+  }
+}
+</script>
+</body>
+</html>
