@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">CONTAINER DEPLOYMENT</span>
+<h1>Docker deployment</h1>
+<p>Considerations for running Unbound alongside AdGuard Home or Pi-hole in containers.</p>
+</div>
+
+<main>
+<section>
+<h2>Architecture</h2>
+<div class="card">
+<pre><code>Local network
+     |
+AdGuard Home / Pi-hole
+     |
+Private Docker network
+     |
+Unbound container
+     |
+DNS hierarchy</code></pre>
+</div>
+</section>
+
+<section>
+<h2>Important networking difference</h2>
+<div class="notice warning">
+The official configuration listens on 127.0.0.1. Inside a container, localhost refers to that individual container, not another container or the Docker host.
+</div>
+</section>
+
+<section>
+<h2>Container networking</h2>
+<p>For separate containers, plan the following:</p>
+<div class="card">
+<ul>
+<li>Create an appropriate private Docker network.</li>
+<li>Give the Unbound service a reachable private address or service name.</li>
+<li>Configure the filtering service to use the Unbound container's internal address and port.</li>
+<li>Adjust Unbound listening interfaces and access-control rules accordingly.</li>
+<li>Do not publish the recursive DNS service to the public internet.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Persistence and maintenance</h2>
+<p>Ensure that required DNSSEC trust-anchor material and control files have appropriate persistence and permissions.</p>
+<p>Use trusted container images, maintain updates and review container privileges.</p>
+</section>
+
+<section>
+<h2>Compatibility status</h2>
+<div class="notice">
+Docker is a deployment compatibility target. The same-host Raspberry Pi configuration is not a drop-in configuration for separate containers.
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · Docker documentation</footer>
+</body>
+</html>
