@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdGuard Home | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="../docs/installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">DNS INTEGRATION</span>
+<h1>AdGuard Home</h1>
+<p>Use Unbound as the recursive DNS upstream behind AdGuard Home.</p>
+</div>
+
+<main>
+<section>
+<h2>DNS architecture</h2>
+<div class="card">
+<pre><code>Client devices
+      |
+AdGuard Home
+      |
+127.0.0.1:5335
+      |
+Unbound
+      |
+DNS hierarchy</code></pre>
+</div>
+</section>
+
+<section>
+<h2>1. Configure AdGuard Home</h2>
+<p>Open:</p>
+<div class="card">
+<strong>Settings → DNS settings → Upstream DNS servers</strong>
+</div>
+<p>Enter the following upstream:</p>
+<pre><code>127.0.0.1:5335</code></pre>
+</section>
+
+<section>
+<h2>2. Configure upstream behavior</h2>
+<p>Use Unbound as the intended upstream for ordinary external DNS requests.</p>
+<p>Remove conflicting upstreams if you want all ordinary requests to be resolved through Unbound.</p>
+</section>
+
+<section>
+<h2>3. Avoid DNS loops</h2>
+<div class="notice warning">
+Do not configure Unbound to forward DNS requests back to AdGuard Home. This creates a circular DNS dependency.
+</div>
+</section>
+
+<section>
+<h2>4. Test Unbound directly</h2>
+<pre><code>dig @127.0.0.1 -p 5335 example.com A</code></pre>
+</section>
+
+<section>
+<h2>5. Test through AdGuard Home</h2>
+<pre><code>dig @127.0.0.1 example.com A</code></pre>
+<p>Assumes AdGuard Home listens on localhost port 53.</p>
+<p>Check the AdGuard Home query log to confirm that requests are being processed.</p>
+</section>
+
+<section>
+<h2>Expected result</h2>
+<div class="card">
+<ul>
+<li>AdGuard Home handles filtering and blocklists.</li>
+<li>Unbound handles recursive resolution.</li>
+<li>DNSSEC validation is performed by Unbound.</li>
+<li>Local DNS policies remain managed by AdGuard Home.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · AdGuard Home integration</footer>
+</body>
+</html>
