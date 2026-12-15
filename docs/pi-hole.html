@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pi-hole | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="../docs/installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">DNS INTEGRATION</span>
+<h1>Pi-hole</h1>
+<p>Use Unbound as the recursive upstream DNS resolver behind Pi-hole.</p>
+</div>
+
+<main>
+<section>
+<h2>DNS architecture</h2>
+<div class="card">
+<pre><code>Client devices
+      |
+Pi-hole
+      |
+127.0.0.1:5335
+      |
+Unbound
+      |
+DNS hierarchy</code></pre>
+</div>
+</section>
+
+<section>
+<h2>1. Configure Pi-hole</h2>
+<p>Open the Pi-hole administration interface.</p>
+<p>Navigate to:</p>
+<div class="card">
+<strong>Settings → DNS</strong>
+</div>
+<p>Configure a custom IPv4 upstream resolver:</p>
+<pre><code>127.0.0.1#5335</code></pre>
+</section>
+
+<section>
+<h2>2. Upstream settings</h2>
+<p>If Unbound is intended to handle all ordinary external DNS requests, disable the other public upstream providers.</p>
+</section>
+
+<section>
+<h2>3. Test Unbound</h2>
+<pre><code>dig @127.0.0.1 -p 5335 example.com A</code></pre>
+</section>
+
+<section>
+<h2>4. Test Pi-hole</h2>
+<pre><code>dig @127.0.0.1 example.com A</code></pre>
+<p>Assumes Pi-hole is listening on localhost port 53.</p>
+<p>Review the Pi-hole query log to verify that requests are being handled.</p>
+</section>
+
+<section>
+<h2>Important considerations</h2>
+<div class="notice warning">
+Do not configure Unbound to forward queries back to Pi-hole. This creates a DNS loop.
+</div>
+<p>The address above assumes both services are on the same host. Separate-host deployments require different listening and access-control settings.</p>
+</section>
+
+<section>
+<h2>Expected result</h2>
+<div class="card">
+<ul>
+<li>Pi-hole manages DNS filtering.</li>
+<li>Unbound provides recursive resolution.</li>
+<li>DNSSEC validation occurs at Unbound.</li>
+<li>Local DNS records remain managed by Pi-hole.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · Pi-hole integration</footer>
+</body>
+</html>
