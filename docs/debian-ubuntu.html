@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debian and Ubuntu | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">LINUX COMPATIBILITY</span>
+<h1>Debian & Ubuntu</h1>
+<p>Deployment considerations for Debian-based Linux systems.</p>
+</div>
+
+<main>
+<section>
+<h2>Compatibility</h2>
+<p class="lead">Pi-Unbound DNS uses standard Unbound configuration directives where supported by the installed version.</p>
+<div class="card">
+<ul>
+<li>Debian</li>
+<li>Ubuntu Server</li>
+<li>Raspberry Pi OS</li>
+<li>Proxmox Linux guests</li>
+</ul>
+<p class="muted">These are compatibility targets, not a declaration that every release has been tested.</p>
+</div>
+</section>
+
+<section>
+<h2>Install dependencies</h2>
+<pre><code>sudo apt update
+sudo apt install unbound dns-root-data dnsutils</code></pre>
+</section>
+
+<section>
+<h2>Configuration locations</h2>
+<p>Common Debian-family locations include:</p>
+<pre><code>/etc/unbound/unbound.conf
+/etc/unbound/unbound.conf.d/</code></pre>
+<p>Confirm that your installation includes the expected configuration directory and that the main configuration actually includes it.</p>
+</section>
+
+<section>
+<h2>Install the project configuration</h2>
+<a class="btn" href="../configs/unbound.conf" download>Download unbound.conf</a>
+<p>Review the DNSSEC trust-anchor path and service-specific settings before deployment.</p>
+</section>
+
+<section>
+<h2>Validate and restart</h2>
+<pre><code>sudo unbound-checkconf
+sudo systemctl restart unbound
+sudo systemctl status unbound</code></pre>
+</section>
+
+<section>
+<h2>Distribution differences</h2>
+<div class="notice warning">
+Package versions, service users, configuration paths, trust-anchor handling and systemd defaults can differ between Debian and Ubuntu releases. Verify these locally before deployment.
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · Debian and Ubuntu documentation</footer>
+</body>
+</html>
