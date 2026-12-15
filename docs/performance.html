@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance | Pi-Unbound DNS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+<div class="brand">PI-UNBOUND <span>/ DNS</span></div>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../index.html#config">Configuration</a>
+<a href="installation.html">Installation</a>
+<a href="../index.html#docs">Documentation</a>
+</nav>
+</header>
+
+<div class="hero">
+<span class="tag">PERFORMANCE AND CACHING</span>
+<h1>Performance tuning</h1>
+<p>Understanding the caching, concurrency and network settings in the recommended configuration.</p>
+</div>
+
+<main>
+<section>
+<h2>Configuration philosophy</h2>
+<p class="lead">The project uses a single official configuration, with settings selected for its original home DNS deployment.</p>
+<div class="notice">
+The values below document the submitted configuration. They are not universal performance recommendations or independently benchmarked optimal values.
+</div>
+</section>
+
+<section>
+<h2>Memory allocation</h2>
+<div class="card">
+<table>
+<tr><th>Cache</th><th>Configured size</th><th>Purpose</th></tr>
+<tr><td>Message cache</td><td>32 MB</td><td>Cached DNS messages</td></tr>
+<tr><td>RRset cache</td><td>64 MB</td><td>Resource record sets</td></tr>
+<tr><td>Key cache</td><td>16 MB</td><td>DNSSEC key material</td></tr>
+<tr><td>Negative cache</td><td>4 MB</td><td>Negative DNS responses</td></tr>
+</table>
+</div>
+<p>Cache allocations are not equivalent to total process memory usage. Actual consumption also depends on runtime data and other allocations.</p>
+</section>
+
+<section>
+<h2>Concurrency</h2>
+<div class="card">
+<h3>Single-thread operation</h3>
+<pre><code>num-threads: 1</code></pre>
+<p>The submitted configuration uses one Unbound worker thread. This is the project's chosen reference setting, not a claim that one thread is optimal for every CPU or workload.</p>
+</div>
+</section>
+
+<section>
+<h2>Cache prefetching</h2>
+<pre><code>prefetch: yes
+prefetch-key: yes</code></pre>
+<p>Prefetching allows Unbound to refresh frequently requested cache entries and DNSSEC key information.</p>
+</section>
+
+<section>
+<h2>Serve expired records</h2>
+<pre><code>serve-expired: yes
+serve-expired-ttl: 86400
+serve-expired-reply-ttl: 30</code></pre>
+<p>This feature can improve resilience when fresh upstream resolution is temporarily unavailable. It can also mean clients receive stale DNS data.</p>
+</section>
+
+<section>
+<h2>Network packet sizing</h2>
+<pre><code>edns-buffer-size: 1232
+max-udp-size: 1232</code></pre>
+<p>These settings use a conservative DNS UDP payload size intended to reduce fragmentation on common network paths.</p>
+</section>
+
+<section>
+<h2>Benchmarking</h2>
+<div class="card">
+<p>Compare cold-cache and warm-cache performance separately.</p>
+<pre><code># Initial query
+dig @127.0.0.1 -p 5335 example.com A
+
+# Repeat query
+dig @127.0.0.1 -p 5335 example.com A</code></pre>
+<p>Record response time, CPU use, memory consumption and cache behavior. Avoid drawing conclusions from a single query.</p>
+</div>
+</section>
+</main>
+
+<footer>PI-UNBOUND DNS · Performance documentation</footer>
+</body>
+</html>
