@@ -1,3 +1,3 @@
 # unbound-local-dns
-A lightweight recursive DNS configuration for private IPv4 networks using Unbound.
-For a full description of this project visit https://yulaiket.github.io/unbound-local-dns/
+A lightweight optimized DNS configuration for private IPv4 networks using Unbound.
+Configure your Adguard Home or Pi-hole with a local recursive resolver.
