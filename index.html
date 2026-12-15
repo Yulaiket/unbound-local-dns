@@ -110,106 +110,52 @@ nav{justify-content:center}.hero{padding:65px 18px}}
  <div class="notice">Unbound performs recursive resolution. AdGuard Home or Pi-hole handles filtering, blocklists and local DNS policies.</div>
 </section>
 
+
 <section id="config">
- <h2>Configuration downloads</h2>
- <p class="lead">Choose the profile appropriate for your hardware.</p>
- <div class="tabs">
-  <button class="tab active" onclick="show('stable',this)">Stable</button>
-  <button class="tab" onclick="show('balanced',this)">Balanced</button>
-  <button class="tab" onclick="show('upstream',this)">DNS upstream</button>
- </div>
- <div class="panel active" id="stable">
-  <h3>Raspberry Pi reference profile</h3>
-  <p class="muted">16 MB message cache · 32 MB RRset cache · 2 threads</p>
-  <button class="copy" onclick="copy('stable-code',this)">Copy configuration</button>
-<pre><code id="stable-code">server:
-    interface: 127.0.0.1
-    port: 5335
+  <h2>Recommended Unbound Configuration</h2>
 
-    do-ip4: yes
-    do-ip6: no
-    do-udp: yes
-    do-tcp: yes
+  <p class="lead">
+    Our official recommended configuration for private
+    IPv4 networks using AdGuard Home and Unbound.
+  </p>
 
-    hide-identity: yes
-    hide-version: yes
-    qname-minimisation: yes
-    minimal-responses: yes
+  <div class="card">
+    <span class="tag">OFFICIAL RECOMMENDED CONFIGURATION</span>
 
-    harden-glue: yes
-    harden-dnssec-stripped: yes
-    harden-below-nxdomain: yes
-    aggressive-nsec: yes
+    <h3>Pi-Unbound DNS – Version 1.0</h3>
 
-    msg-cache-size: 16m
-    rrset-cache-size: 32m
-    cache-min-ttl: 0
-    cache-max-ttl: 86400
+    <p>
+      Originally tested on Raspberry Pi 3B+
+      running Raspberry Pi OS.
+    </p>
 
-    num-threads: 2
-    msg-cache-slabs: 2
-    rrset-cache-slabs: 2
-    infra-cache-slabs: 2
-    key-cache-slabs: 2
+    <ul>
+      <li>Full recursive DNS resolution</li>
+      <li>DNSSEC validation</li>
+      <li>IPv4 transport</li>
+      <li>Localhost-only listening</li>
+      <li>DNS rebinding protection</li>
+      <li>Optimized caching</li>
+      <li>Single-thread configuration</li>
+    </ul>
 
-    prefetch: yes
-    prefetch-key: yes
+    <p>
+      <strong>AdGuard Home upstream:</strong>
+      <code>127.0.0.1:5335</code>
+    </p>
 
-    serve-expired: yes
-    serve-expired-ttl: 86400
-    serve-expired-reply-ttl: 30
+    <a class="btn" href="configs/unbound.conf" download>
+      Download Configuration
+    </a>
 
-    edns-buffer-size: 1232
-    access-control: 127.0.0.0/8 allow</code></pre>
- </div>
- <div class="panel" id="balanced">
-  <h3>General Linux profile</h3>
-  <p class="muted">32 MB message cache · 64 MB RRset cache · 2 threads</p>
-  <button class="copy" onclick="copy('balanced-code',this)">Copy configuration</button>
-<pre><code id="balanced-code">server:
-    interface: 127.0.0.1
-    port: 5335
-    do-ip4: yes
-    do-ip6: no
-    do-udp: yes
-    do-tcp: yes
-    hide-identity: yes
-    hide-version: yes
-    qname-minimisation: yes
-    minimal-responses: yes
-    harden-glue: yes
-    harden-dnssec-stripped: yes
-    harden-below-nxdomain: yes
-    aggressive-nsec: yes
-    msg-cache-size: 32m
-    rrset-cache-size: 64m
-    cache-min-ttl: 0
-    cache-max-ttl: 86400
-    num-threads: 2
-    msg-cache-slabs: 2
-    rrset-cache-slabs: 2
-    infra-cache-slabs: 2
-    key-cache-slabs: 2
-    prefetch: yes
-    prefetch-key: yes
-    serve-expired: yes
-    serve-expired-ttl: 86400
-    serve-expired-reply-ttl: 30
-    edns-buffer-size: 1232
-    access-control: 127.0.0.0/8 allow</code></pre>
- </div>
- <div class="panel" id="upstream">
-  <h3>Filtering DNS upstream</h3>
-  <p>AdGuard Home:</p>
-  <pre><code>127.0.0.1:5335</code></pre>
-  <p>Pi-hole:</p>
-  <pre><code>127.0.0.1#5335</code></pre>
-  <p class="muted">Use the matching integration guide for your deployment.</p>
- </div>
- <div class="notice warning">DNSSEC trust-anchor configuration is distribution-specific. These configuration profiles require a working root trust anchor. See the documentation before deployment.</div>
+    <p class="muted">
+      See the repository configuration file for the
+      complete Unbound settings.
+    </p>
+  </div>
 </section>
 
-<section id="install">
+ <section id="install">
  <h2>Quick installation</h2>
  <p class="lead">Example for Raspberry Pi OS, Debian and Ubuntu.</p>
  <div class="card">
